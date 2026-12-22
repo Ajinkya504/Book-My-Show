@@ -2,7 +2,7 @@
 pipeline {
     agent any
     tools {
-        jdk 'jdk17'
+        jdk 'jdk21'
         nodejs 'node26'
     }
     environment {
@@ -63,21 +63,29 @@ pipeline {
                 sh 'trivy fs . > trivyfs.txt'
             }
         }
-        stage('Docker Build & Push') {
-            steps {
-                script {
-                    withDockerRegistry(credentialsId: 'docker', toolName: 'docker') {
-                        sh ''' 
-                        echo "Building Docker image..."
-                        docker build --no-cache -t iamajinkya05/bms:latest -f bookmyshow-app/Dockerfile bookmyshow-app
+       
+stage('Docker Build & Push') {
+    steps {
+        script {
+            withDockerRegistry(credentialsId: 'docker') {
+                sh '''
+                    echo "Checking Docker version..."
+                    docker --version
 
-                        echo "Pushing Docker image to registry..."
-                        docker push iamajinkya05/bms:latest
-                        '''
-                    }
-                }
+                    echo "Building Docker image..."
+                    docker build --no-cache \
+                      -t iamajinkya05/bms:latest \
+                      -f bookmyshow-app/Dockerfile \
+                      bookmyshow-app
+
+                    echo "Pushing Docker image..."
+                    docker push iamajinkya05/bms:latest
+                '''
             }
         }
+    }
+}
+
         stage('Deploy to Container') {
             steps {
                 sh ''' 
