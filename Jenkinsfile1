@@ -69,10 +69,10 @@ pipeline {
                     withDockerRegistry(credentialsId: 'docker', toolName: 'docker') {
                         sh ''' 
                         echo "Building Docker image..."
-                        docker build --no-cache -t app/bms:latest -f bookmyshow-app/Dockerfile bookmyshow-app
+                        docker build --no-cache -t iamajinkya05/bms:latest -f bookmyshow-app/Dockerfile bookmyshow-app
 
                         echo "Pushing Docker image to registry..."
-                        docker push app/bms:latest
+                        docker push iamajinkya05/bms:latest
                         '''
                     }
                 }
@@ -86,7 +86,7 @@ pipeline {
                 docker rm bms || true
 
                 echo "Running new container on port 3000..."
-                docker run -d --restart=always --name bms -p 3000:3000 app/bms:latest
+                docker run -d --restart=always --name bms -p 3000:3000 iamajinkya05/bms:latest
 
                 echo "Checking running containers..."
                 docker ps -a
