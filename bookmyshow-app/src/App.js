@@ -1,3 +1,4 @@
+import AIChatbot from "./AIChatbot";
 import "./App.css";
 import Footer from "./Routes/Footer";
 import Navbar from "./Routes/Navbar";
@@ -9,7 +10,7 @@ function App() {
       <Navbar />
       <Router />
       <Footer />
-
+      <AIChatbot />
     </div>
   );
 }
