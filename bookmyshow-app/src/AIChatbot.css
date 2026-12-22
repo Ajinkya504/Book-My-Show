@@ -1,0 +1,39 @@
+.ai-chatbot {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.ai-chatbot button {
+  background: #e50914;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.chat-window {
+  background: white;
+  color: black;
+  width: min(320px, calc(100vw - 40px));
+  box-sizing: border-box;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px #0003;
+  margin-bottom: 10px;
+}
+
+.chat-messages {
+  height: 200px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.chat-window input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin-bottom: 10px;
+}
