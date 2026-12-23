@@ -39,11 +39,11 @@ flowchart LR
 | Area | Tools |
 |---|---|
 | Frontend | React 17, Redux, React Router, Material UI, Ant Design |
-| CI/CD | GitHub, Jenkins |
-| Quality and security | SonarQube, Trivy (OWASP Dependency-Check is in `Jenkinsfile1`) |
+| CI/CD | Jenkins |
+| Quality and security | SonarQube, Trivy  |
 | Containers | Docker, Docker Hub |
 | Cloud | AWS EC2 (ap-south-1) |
-| Monitoring | Prometheus, Node Exporter, Grafana |
+| Monitoring | Prometheus, Grafana |
 
 ## Repository structure
 
