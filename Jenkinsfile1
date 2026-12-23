@@ -1,120 +1,195 @@
-(without K8S Stage)
+
 pipeline {
     agent any
+
     tools {
         jdk 'jdk21'
         nodejs 'node26'
     }
+
     environment {
         SCANNER_HOME = tool 'sonar-scanner'
+        DOCKER_IMAGE = 'iamajinkya05/bms:latest'
     }
+
     stages {
+
         stage('Clean Workspace') {
             steps {
                 cleanWs()
             }
         }
+
         stage('Checkout from Git') {
             steps {
-                git branch: 'main', url: 'https://github.com/Ajinkya504/Book-My-Show.git'
-                sh 'ls -la'  // Verify files after checkout
+                git branch: 'main',
+                    url: 'https://github.com/Ajinkya504/Book-My-Show.git'
+
+                sh 'ls -la'
             }
         }
+
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('sonar-server') {
-                    sh ''' 
-                    $SCANNER_HOME/bin/sonar-scanner -Dsonar.projectName=BMS \
-                    -Dsonar.projectKey=BMS 
+                    sh '''
+                        $SCANNER_HOME/bin/sonar-scanner \
+                        -Dsonar.projectName=BMS \
+                        -Dsonar.projectKey=BMS
                     '''
                 }
             }
         }
-        stage('Quality Gate') {
-            steps {
-                script {
-                    waitForQualityGate abortPipeline: false, credentialsId: 'Sonar-token'
-                }
-            }
-        }
+
         stage('Install Dependencies') {
             steps {
                 sh '''
-                cd bookmyshow-app
-                ls -la  # Verify package.json exists
-                if [ -f package.json ]; then
-                    rm -rf node_modules package-lock.json  # Remove old dependencies
-                    npm install  # Install fresh dependencies
-                else
-                    echo "Error: package.json not found in bookmyshow-app!"
-                    exit 1
-                fi
+                    cd bookmyshow-app
+
+                    if [ -f package.json ]; then
+                        npm install
+                    else
+                        echo "Error: package.json not found!"
+                        exit 1
+                    fi
                 '''
             }
         }
-        stage('OWASP FS Scan') {
-            steps {
-                dependencyCheck additionalArguments: '--scan ./ --disableYarnAudit --disableNodeAudit', odcInstallation: 'DP-Check'
-                dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
-            }
-        }
-        stage('Trivy FS Scan') {
-            steps {
-                sh 'trivy fs . > trivyfs.txt'
-            }
-        }
-       
-stage('Docker Build & Push') {
+
+        // 1. Trivy Filesystem Scan
+       stage('Trivy FS Scan') {
     steps {
-        script {
-            withDockerRegistry(credentialsId: 'docker') {
-                sh '''
-                    echo "Checking Docker version..."
-                    docker --version
+        sh '''
+            mkdir -p reports
 
-                    echo "Building Docker image..."
-                    docker build --no-cache \
-                      -t iamajinkya05/bms:latest \
-                      -f bookmyshow-app/Dockerfile \
-                      bookmyshow-app
+            trivy fs \
+            --scanners vuln,secret,misconfig \
+            --format table \
+            --output reports/trivyfs.txt .
 
-                    echo "Pushing Docker image..."
-                    docker push iamajinkya05/bms:latest
-                '''
-            }
-        }
+            trivy fs \
+            --scanners vuln,secret,misconfig \
+            --format json \
+            --output reports/trivyfs.json .
+        '''
     }
 }
 
+        // 2. Docker Build
+        stage('Docker Build') {
+            steps {
+                sh '''
+                    echo "Building Docker image..."
+
+                    docker build --no-cache \
+                    -t "$DOCKER_IMAGE" \
+                    -f bookmyshow-app/Dockerfile \
+                    bookmyshow-app
+
+                    echo "Docker image built successfully!"
+                '''
+            }
+        }
+
+        // 3. Trivy Docker Image Scan
+       stage('Trivy Image Scan') {
+    steps {
+        sh '''
+            trivy image \
+            --format table \
+            --output reports/trivyimage.txt \
+            "$DOCKER_IMAGE"
+
+            trivy image \
+            --format json \
+            --output reports/trivyimage.json \
+            "$DOCKER_IMAGE"
+        '''
+    }
+}
+
+        // 4. Push to Docker Hub
+        stage('Docker Push') {
+            steps {
+                script {
+                    withDockerRegistry(credentialsId: 'docker') {
+                        sh '''
+                            docker push "$DOCKER_IMAGE"
+                        '''
+                    }
+                }
+            }
+        }
+
+        // 5. Deploy on EC2
         stage('Deploy to Container') {
             steps {
-                sh ''' 
-                echo "Stopping and removing old container..."
-                docker stop bms || true
-                docker rm bms || true
+                sh '''
+                    echo "Stopping old container..."
 
-                echo "Running new container on port 3000..."
-                docker run -d --restart=always --name bms -p 3000:3000 iamajinkya05/bms:latest
+                    docker stop bms || true
+                    docker rm bms || true
 
-                echo "Checking running containers..."
-                docker ps -a
+                    echo "Deploying new container..."
 
-                echo "Fetching logs..."
-                sleep 5  # Give time for the app to start
-                docker logs bms
+                    docker run -d \
+                    --restart=always \
+                    --name bms \
+                    -p 3000:3000 \
+                    "$DOCKER_IMAGE"
+
+                    echo "Checking containers..."
+
+                    docker ps -a
+
+                    sleep 5
+
+                    echo "Application logs..."
+
+                    docker logs bms
                 '''
             }
         }
     }
-    post {
-        always {
-            emailext attachLog: true,
-                subject: "'${currentBuild.result}'",
-                body: "Project: ${env.JOB_NAME}<br/>" +
-                      "Build Number: ${env.BUILD_NUMBER}<br/>" +
-                      "URL: ${env.BUILD_URL}<br/>",
-                to: 'ajinkya.sawantt@gmail.com',
-                attachmentsPattern: 'trivyfs.txt,trivyimage.txt'
-        }
+
+post {
+    success {
+        echo "SUCCESS condition triggered!"
+        echo "Final status: ${currentBuild.currentResult}"
+
+        emailext(
+            to: 'ajinkya.sawantt@gmail.com',
+            subject: "TEST SUCCESS - BMS Build #${env.BUILD_NUMBER}",
+            body: """
+                BMS Pipeline completed successfully!
+
+                Project: ${env.JOB_NAME}
+                Build Number: ${env.BUILD_NUMBER}
+                Status: ${currentBuild.currentResult}
+                Build URL: ${env.BUILD_URL}
+            """
+        )
     }
+
+    failure {
+        echo "FAILURE condition triggered!"
+
+        emailext(
+            to: 'ajinkya.sawantt@gmail.com',
+            subject: "FAILED - BMS Build #${env.BUILD_NUMBER}",
+            body: """
+                BMS Pipeline failed.
+                Build URL: ${env.BUILD_URL}
+            """
+        )
+    }
+
+    always {
+        archiveArtifacts(
+            artifacts: 'reports/*',
+            allowEmptyArchive: true
+        )
+    }
+}
+
 }
