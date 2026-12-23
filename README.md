@@ -3,7 +3,7 @@
 Welcome to the **Book My Show App Deployment** project! This project demonstrates how to deploy a **Book My Show-clone application** using modern DevOps tools and practices, following a **DevSecOps** approach.  
 
 ---
-# Book My Show Clone: DevSecOps CI/CD Pipeline
+# Book My Show : DevSecOps CI/CD Pipeline
 
 A React clone of BookMyShow, built, scanned, containerised and deployed to AWS EC2 with Jenkins, and monitored with Prometheus and Grafana.
 
