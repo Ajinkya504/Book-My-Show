@@ -36,66 +36,6 @@ Grafana	          Metrics visualization and dashboards
 Email Extension  	Build notifications and report delivery
 
 ## Architecture
-## 🚀 DevSecOps Architecture – Book My Show
-
-### Architecture Diagram
-
-The following architecture represents the end-to-end CI/CD, security scanning, deployment, and monitoring workflow implemented for the Book My Show application.
-
-```mermaid
-flowchart TD
-    A["GitHub<br/>Source Code Repository"] --> B["Jenkins<br/>CI/CD Pipeline"]
-
-    B --> C["SonarQube<br/>Code Quality Analysis"]
-    B --> D["Trivy FS Scan<br/>Security Scanning"]
-
-    C --> E["Docker Build<br/>Containerization"]
-    D --> E
-
-    E --> F["Trivy Image Scan<br/>Image Vulnerability Scanning"]
-    F --> G["Docker Hub<br/>Image Registry"]
-
-    G --> H["AWS EC2<br/>Application Deployment"]
-
-    H --> I["Docker Container<br/>Running Application"]
-
-    H --> J["Prometheus<br/>Metrics Collection"]
-    J --> K["Grafana<br/>Monitoring Dashboards"]
-
-    B --> L["Email Notifications<br/>Build Status & Trivy Reports"]
-```
-
-### 🔄 DevOps Workflow
-
-1. **GitHub:** Maintains application source code and acts as the central version control repository.
-2. **Jenkins:** Automates the complete CI/CD pipeline.
-3. **SonarQube:** Performs static code analysis to identify bugs, vulnerabilities, and code smells.
-4. **Trivy FS Scan:** Scans application source files and dependencies for vulnerabilities, secrets, and misconfigurations.
-5. **Docker:** Builds and containerizes the application.
-6. **Trivy Image Scan:** Scans the generated Docker image for security vulnerabilities.
-7. **Docker Hub:** Stores and manages Docker images.
-8. **AWS EC2:** Hosts the application using Docker containers.
-9. **Prometheus:** Collects infrastructure and application monitoring metrics.
-10. **Grafana:** Visualizes Prometheus metrics through interactive monitoring dashboards.
-11. **Email Extension:** Sends Jenkins build notifications and security reports through email.
-
-### 🛠️ Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Git & GitHub | Source Code Management |
-| Jenkins | CI/CD Automation |
-| JDK 21 | Java Runtime |
-| Node.js 26 | Application Environment |
-| SonarQube | Code Quality Analysis |
-| Trivy | Security & Vulnerability Scanning |
-| Docker | Containerization |
-| Docker Hub | Image Registry |
-| AWS EC2 | Application Hosting |
-| Prometheus | Metrics Collection |
-| Grafana | Monitoring & Visualization |
-| Email Extension | Build Notifications |
-
 
 ## Tech stack
 
