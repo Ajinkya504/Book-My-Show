@@ -37,10 +37,12 @@ Email Extension  	Build notifications and report delivery
 
 ## Architecture
 
-flowchart TD
-    A["👨‍💻 Developer"] --> B["Git Push"]
-    B --> C["GitHub Repository"]
+## Architecture
 
+```mermaid
+flowchart TD
+    A["Developer"] --> B["Git Push"]
+    B --> C["GitHub Repository"]
     C -->|Webhook Trigger| D["Jenkins CI/CD Pipeline"]
 
     subgraph CI["CONTINUOUS INTEGRATION"]
@@ -58,7 +60,7 @@ flowchart TD
 
     subgraph CD["CONTINUOUS DEPLOYMENT"]
         K --> L["Docker Hub Registry"]
-        L -->|Pull Latest Image| M["AWS EC2 Instance"]
+        L -->|Pull Image| M["AWS EC2 Instance"]
         M --> N["Docker Container"]
         N --> O["Book My Show Application"]
     end
@@ -68,24 +70,13 @@ flowchart TD
         N --> Q["Application Metrics Exporter"]
         P --> R["Prometheus"]
         Q --> R
-        R --> S["Grafana Dashboards"]
+        R --> S["Grafana Dashboard"]
     end
 
     D --> T["Email Notifications"]
-    H --> U["Trivy Security Reports"]
-    J --> U
+    J --> U["Trivy Security Reports"]
     U --> V["Jenkins Build Artifacts"]
-    T --> W["Build Status & Reports"]
-
-    style C fill:#1f6feb,color:#fff
-    style D fill:#d97706,color:#fff
-    style G fill:#e879f9,color:#111
-    style H fill:#dc2626,color:#fff
-    style J fill:#dc2626,color:#fff
-    style L fill:#2563eb,color:#fff
-    style M fill:#d97706,color:#fff
-    style R fill:#e879f9,color:#111
-    style S fill:#16a34a,color:#fff
+```
 
 ## Tech stack
 
