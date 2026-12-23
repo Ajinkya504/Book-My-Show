@@ -113,7 +113,7 @@ docker run -d --name sonar -p 9000:9000 sonarqube:lts-community
 8. Deploy the container on port 3000.
 9. Email the result with scan reports and logs.
 
-These are the stages of the running Jenkins job. The committed `Jenkinsfile1` differs: it has Quality Gate and OWASP stages, combines build and push, and has no image scan.
+These are the stages of the running Jenkins job. 
 
 ![Jenkins stage view](docs/screenshots/jenkins-pipeline.png)
 
