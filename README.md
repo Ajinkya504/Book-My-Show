@@ -3,79 +3,155 @@
 Welcome to the **Book My Show App Deployment** project! This project demonstrates how to deploy a **Book My Show-clone application** using modern DevOps tools and practices, following a **DevSecOps** approach.  
 
 ---
+# Book My Show Clone: DevSecOps CI/CD Pipeline
 
-## 🛠️ **Tools & Services Used**
+A React clone of BookMyShow, built, scanned, containerised and deployed to AWS EC2 with Jenkins, and monitored with Prometheus and Grafana.
 
-| **Category**       | **Tools**                                                                                                                                                                                                 |
-|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Version Control** | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)                                                                                                       |
-| **CI/CD**           | ![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=flat-square&logo=jenkins&logoColor=white)                                                                                                    |
-| **Code Quality**    | ![SonarQube](https://img.shields.io/badge/SonarQube-4E9BCD?style=flat-square&logo=sonarqube&logoColor=white)                                                                                              |
-| **Containerization**| ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)                                                                                                       |
-| **Orchestration**   | ![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white)                                                                                          |
-| **Monitoring**      | ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white) ![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white) |
-| **Security**        | ![OWASP](https://img.shields.io/badge/OWASP-000000?style=flat-square&logo=owasp&logoColor=white) ![Trivy](https://img.shields.io/badge/Trivy-00979D?style=flat-square&logo=trivy&logoColor=white)         |
+![Application home page](docs/screenshots/app-home.png)
 
----
+## Contents
+- [Architecture](#architecture)
+- [Tech stack](#tech-stack)
+- [Repository structure](#repository-structure)
+- [Run locally](#run-locally)
+- [AWS setup](#aws-setup)
+- [CI/CD pipeline](#cicd-pipeline)
+- [Monitoring](#monitoring)
+- [Known limitations](#known-limitations)
 
-## 🚦 **Project Stages**
+## Architecture
 
-### **Phase 1: Deployment to Docker Container**
-- Containerize the application using Docker.
-- Build and push Docker images to a container registry.
-- Run the application in a Docker container.
+```mermaid
+flowchart LR
+    Dev[Developer] --> GH[GitHub] --> J[Jenkins]
+    J --> SQ[SonarQube]
+    J --> T[Trivy]
+    J --> DH[Docker Hub]
+    J --> App[App container :3000]
+    J --> Mail[Email alert]
+    P[Prometheus] -->|scrapes| J
+    P -->|scrapes| N[Node Exporter]
+    G[Grafana] --> P
+```
 
-### **Phase 2: Deployment to EKS Cluster with Monitoring**
-- Deploy the application to an **Amazon EKS (Elastic Kubernetes Service)** cluster.
-- Set up **Prometheus** and **Grafana** for monitoring and visualization.
-- Implement **Trivy** for vulnerability scanning and **OWASP** for security best practices.
+## Tech stack
 
----
+| Area | Tools |
+|---|---|
+| Frontend | React 17, Redux, React Router, Material UI, Ant Design |
+| CI/CD | GitHub, Jenkins |
+| Quality and security | SonarQube, Trivy (OWASP Dependency-Check is in `Jenkinsfile1`) |
+| Containers | Docker, Docker Hub |
+| Cloud | AWS EC2 (ap-south-1) |
+| Monitoring | Prometheus, Node Exporter, Grafana |
 
-## 📂 **Code Repository**
-Explore the code and contribute to the project:  
-[![GitHub Repo](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/KastroVKiran/Book-My-Show.git)
+## Repository structure
 
----
+```
+.
+├── bookmyshow-app/        # React frontend
+│   ├── src/Pages/         # Home, movie, booking, summary, payment, login
+│   ├── src/Components/    # UI components, including seat selection
+│   ├── src/Redux/         # State and API calls
+│   └── Dockerfile
+├── Jenkinsfile1           # Pipeline that deploys to a Docker container
+└── BMS-Document.txt       # Original setup notes
+```
 
-## 📹 **Project Video**
-Watch the step-by-step deployment process:  
-[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/hBGVwa8MY4A)
+## Run locally
 
----
+```bash
+git clone https://github.com/Ajinkya504/Book-My-Show.git
+cd Book-My-Show
+docker build -t bms ./bookmyshow-app
+docker run -d --name bms -p 3000:3000 bms
+```
+Open `http://localhost:3000`.
 
-## 📺 **Docker Playlist**
-Learn more about Docker with this playlist:  
-[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLs-PsDpuAuTeNx3OgGQ1QrpNBo-XE6VBh)
+![Running containers](docs/screenshots/containers.png)
 
----
+## AWS setup
 
-## 🚀 **Other DevOps Projects**
+| Server | Instance type | Runs |
+|---|---|---|
+| BMS-SERVER | m7i-flex.large (Elastic IP) | Jenkins, SonarQube, Trivy, Docker, app |
+| Monitoring-Server | c7i-flex.large | Prometheus, Node Exporter, Grafana |
 
-| **Project**                                | **Video Link**                                                                                   |
-|--------------------------------------------|--------------------------------------------------------------------------------------------------|
-| **SWIGGY App Project**                     | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/x55z7rk0NAU) |
-| **Zomato App Project**                     | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/GyoI6-I68aQ) |
-| **Jenkins + Terraform + EKS Integration**  | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=sonarqube&logoColor=white)](https://youtu.be/DV79JyFbQE8) |
-| **AWS 3 Tier Architecture Project**        | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=nexus&logoColor=white)](https://youtu.be/Oj-Hr_aulKA) |
+![EC2 instances](docs/screenshots/ec2-instances.png)
 
----
+Open only the ports you need, and restrict admin ports to your own IP.
 
-## 🤝 **Connect with Me**
+| Server | Inbound ports |
+|---|---|
+| BMS-SERVER | 22 (SSH), 3000 (app), 8080 (Jenkins), 9000 (SonarQube) |
+| Monitoring-Server | 22 (SSH), 3000 (Grafana), 9090 (Prometheus), 9100 (Node Exporter) |
 
-Let's connect and discuss DevOps!  
+Start SonarQube with:
+```bash
+docker run -d --name sonar -p 9000:9000 sonarqube:lts-community
+```
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/kastro-kiran/)  
-[![WhatsApp](https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/EGw6ZlwUHZc82cA0vXFnwm)
+## CI/CD pipeline
 
----
+### Jenkins configuration
+| Item | Name used |
+|---|---|
+| JDK / NodeJS tools | `jdk21`, `node26` |
+| SonarQube scanner / server | `sonar-scanner`, `sonar-server` |
+| Credentials | `Sonar-token`, `docker`, Gmail app password |
+| Dependency-Check installation | `DP-Check` |
+| Email | `smtp.gmail.com`, port 465, SSL |
 
-## 📣 **Feedback Request**
+### Stages
+1. Clean the workspace and check out the code.
+2. Analyse the code with SonarQube.
+3. Install npm dependencies.
+4. Scan the files with Trivy.
+5. Build the Docker image.
+6. Scan the image with Trivy.
+7. Push the image to Docker Hub.
+8. Deploy the container on port 3000.
+9. Email the result with scan reports and logs.
 
-After deploying the app, share your feedback on LinkedIn! Tag me and include the project link to help spread the word.  
+These are the stages of the running Jenkins job. The committed `Jenkinsfile1` differs: it has Quality Gate and OWASP stages, combines build and push, and has no image scan.
 
----
+![Jenkins stage view](docs/screenshots/jenkins-pipeline.png)
 
-## 🎉 **Happy Learning!**  
+### Code quality
+SonarQube results from 22 December 2026:
 
-**KASTRO KIRAN V**
+| Bugs | Vulnerabilities | Security hotspots | Code smells | Coverage | Duplication |
+|---|---|---|---|---|---|
+| 18 | 0 | 3 | 116 | 0.0% | 1.4% |
+
+![SonarQube dashboard](docs/screenshots/sonarqube.png)
+
+### Image registry
+The image is published as `iamajinkya05/bms:latest`.
+
+![Docker Hub repository](docs/screenshots/dockerhub.png)
+
+### Notifications
+![Build emails](docs/screenshots/email-alerts.png)
+
+## Monitoring
+
+Install the **Prometheus metrics** plugin in Jenkins, then add these jobs under `scrape_configs` in `prometheus.yml`:
+
+```yaml
+  - job_name: 'node_exporter'
+    static_configs:
+      - targets: ['<monitoring-server-ip>:9100']
+
+  - job_name: 'jenkins'
+    metrics_path: '/prometheus'
+    static_configs:
+      - targets: ['<jenkins-server-ip>:8080']
+```
+
+![Prometheus targets](docs/screenshots/prometheus-targets.png)
+
+In Grafana, add Prometheus as a data source and import a Jenkins dashboard.
+
+![Grafana Jenkins dashboard](docs/screenshots/grafana-jenkins.png)
+
