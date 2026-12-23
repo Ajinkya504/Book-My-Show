@@ -87,7 +87,6 @@ flowchart TD
     style R fill:#e879f9,color:#111
     style S fill:#16a34a,color:#fff
 
-
 ## Tech stack
 
 | Area | Tools |
