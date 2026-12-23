@@ -9,6 +9,8 @@ A React clone of BookMyShow, built, scanned, containerised and deployed to AWS E
 
 ![Application home page](docs/screenshots/app-home.png)
 
+
+
 ## Contents
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
@@ -18,6 +20,29 @@ A React clone of BookMyShow, built, scanned, containerised and deployed to AWS E
 - [CI/CD pipeline](#cicd-pipeline)
 - [Monitoring](#monitoring)
 
+ workflow
+1. GitHub – Source Code Management
+   Application source code is maintained in GitHub. Jenkins fetches the latest code from the main branch.
+   
+3. Jenkins – CI/CD Automation
+   Jenkins automatically executes the pipeline stages.
+   
+4. SonarQube – Code Quality
+   Performs static code analysis to identify code-quality issues.
+   
+5. Trivy – Security Scanning
+   Scans the source filesystem and Docker image for vulnerabilities, secrets, and misconfigurations.
+   
+6. Docker – Containerization
+   Builds the application into a Docker image.
+7. Docker Hub – Image Registry
+   Pushes the Docker image to Docker Hub.
+   
+8. AWS EC2 – Deployment
+   Pulls and runs the Docker image on an EC2 instance.
+   
+10. Email Notifications
+   Sends Jenkins build status and Trivy reports through email.
 
 ## Architecture
 
