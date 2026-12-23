@@ -20,22 +20,25 @@ A React clone of BookMyShow, built, scanned, containerised and deployed to AWS E
 - [CI/CD pipeline](#cicd-pipeline)
 - [Monitoring](#monitoring)
 
-Tools used in this project
 
-Git & GitHub	     Source code management
-Jenkins	          CI/CD automation
-JDK 21	           Java runtime for tooling
-Node.js 26	       Application environment
-SonarQube        	Code quality analysis
-Trivy	            Security and vulnerability scanning
-Docker           	Application containerization
-Docker Hub       	Docker image repository
-AWS               EC2	Application hosting
-Prometheus       	Monitoring and metrics collection
-Grafana	          Metrics visualization and dashboards
-Email Extension  	Build notifications and report delivery
+## 🛠️ Tools Used in This Project
 
-## Architecture
+| Tool | Purpose |
+|---|---|
+| Git & GitHub | Source Code Management |
+| Jenkins | CI/CD Automation |
+| JDK 21 | Java Runtime for Tooling |
+| Node.js 26 | Application Environment |
+| SonarQube | Code Quality Analysis |
+| Trivy | Security and Vulnerability Scanning |
+| Docker | Application Containerization |
+| Docker Hub | Docker Image Repository |
+| AWS EC2 | Application Hosting |
+| Prometheus | Monitoring and Metrics Collection |
+| Grafana | Metrics Visualization and Dashboards |
+| Email Extension | Build Notifications and Report Delivery |
+
+
 
 ## Architecture
 
