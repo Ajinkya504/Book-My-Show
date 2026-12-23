@@ -17,7 +17,7 @@ A React clone of BookMyShow, built, scanned, containerised and deployed to AWS E
 - [AWS setup](#aws-setup)
 - [CI/CD pipeline](#cicd-pipeline)
 - [Monitoring](#monitoring)
-- [Known limitations](#known-limitations)
+
 
 ## Architecture
 
@@ -132,6 +132,9 @@ The image is published as `iamajinkya05/bms:latest`.
 ![Docker Hub repository](docs/screenshots/dockerhub.png)
 
 ### Notifications
+Jenkins sends an email automatically after every pipeline run.
+A success email confirms that the pipeline completed and gives the project name and build number.
+A failure email shows the failed status, build number and build URL.
 ![Build emails](docs/screenshots/email-alerts.png)
 
 ## Monitoring
