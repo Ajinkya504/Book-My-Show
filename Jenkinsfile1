@@ -17,19 +17,21 @@ pipeline {
         stage('Clean Workspace') {
             steps {
                 cleanWs()
+// This removes files from previous builds to avoid conflicts
             }
         }
 
         stage('Checkout from Git') {
+ // Jenkins fetches the application source code from GitHub.
             steps {
                 git branch: 'main',
                     url: 'https://github.com/Ajinkya504/Book-My-Show.git'
-
                 sh 'ls -la'
             }
         }
 
         stage('SonarQube Analysis') {
+//This sends source code analysis data to SonarQube.
             steps {
                 withSonarQubeEnv('sonar-server') {
                     sh '''
@@ -42,6 +44,7 @@ pipeline {
         }
 
         stage('Install Dependencies') {
+// Installs all required Node.js packages using package.json
             steps {
                 sh '''
                     cd bookmyshow-app
